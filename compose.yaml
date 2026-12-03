@@ -50,6 +50,7 @@ services:
 
   frontend:
     image: node:24-alpine
+    profiles: ["frontend"]
     working_dir: /workspace/frontend
     volumes:
       - ./frontend:/workspace/frontend
