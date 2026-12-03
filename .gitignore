@@ -1,11 +1,24 @@
 .env
 .env.*
 !.env.example
+
+# PHP / Laravel
+/backend/vendor/
+/backend/.env
+/backend/.phpunit.cache/
+/backend/storage/*.key
+/backend/bootstrap/cache/*.php
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+coverage/
+
+# Python auxiliary tooling
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
 venv/
-node_modules/
-dist/
-coverage/
