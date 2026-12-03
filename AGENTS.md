@@ -1,60 +1,79 @@
-# KAPOTAB — Agent Working Rules
+# CAPOTAB — Agent Working Rules
 
-## Mission
-Build KAPOTAB incrementally: a French-first, browser-based cooperative financial management system intended for a local-area network (LAN). Use the project specification in `docs/source/KAPOTAB_Cahier_des_Charges_v1.docx` as the primary requirements source and the SQL file as a draft schema that must be audited, not blindly trusted.
+## Product identity and repository
 
-## Critical working rules
-1. Work in **small, reviewable milestones**. Do not generate the entire application in one pass.
-2. Before changing files, inspect the existing repository and report the plan. Never overwrite or delete user files without explicit approval.
-3. After each milestone: run relevant tests/checks, summarize files changed, show command output/results, and state known limitations.
-4. Never use real member, employee, account, loan, or financial data in development. Use clearly fake seed data only.
-5. Never commit `.env`, passwords, tokens, private keys, production database dumps, or real personal/financial data. Use `.env.example` with placeholders.
-6. Do not run destructive database commands, migrations against a real database, deployment, network exposure, or commands that delete/overwrite data without explicit human approval.
-7. Keep secrets out of logs and error messages. Never store passwords in plaintext. Do not invent security guarantees.
-8. Financial writes must use database transactions and appropriate constraints. Do not silently edit or delete posted financial history; use controlled reversal/void workflows with a reason and audit event.
-9. Enforce authorization on the backend, not only by hiding frontend controls. A user must not process their own financial transaction. Approval gates and role restrictions must be tested.
-10. Use decimal/numeric arithmetic for money (never binary floating-point for financial calculations). Add tests for rounding, boundaries, duplicate submissions, and concurrent updates where relevant.
-11. Treat the schema as a draft: inspect it for consistency, constraints, indexes, audit immutability, and business-rule gaps before using it in application code. Do not apply it to a production database.
-12. If requirements conflict or are ambiguous, stop and record the question in `docs/OPEN_ITEMS.md`; do not silently make up a business rule.
-13. Code identifiers and comments should be in English. The user interface should default to French. Keep translation strings externalized when practical.
-14. Preserve the repository history and existing `README.md`. Do not force-push, rewrite Git history, or change repository settings.
+- The official product name is **CAPOTAB**.
+- Keep the existing repository name `Capotab_Reworked` and historical KAPOTAB paths unchanged.
+- The application is a French-first cooperative financial-management system.
+- Initial deployment: one cooperative and one active branch, on an office LAN. Multi-branch support may be added later; do not implement multi-tenancy now.
 
-## Intended stack from the specification
-- Backend: Python, FastAPI, Pydantic, SQLAlchemy, Alembic
-- Database: PostgreSQL
-- Authentication: JWT with password hashing (bcrypt or a currently maintained equivalent)
-- Scheduled tasks: APScheduler
-- PDF output: WeasyPrint
-- Frontend: React + Vite, Axios, Zustand, React Router, i18next, Recharts, Tailwind CSS
+## Mandatory architecture
 
-Do not install all dependencies or create every module immediately. Confirm installed versions and build one milestone at a time.
+- Backend: PHP 8.5+ and Laravel 13+, structured as a modular monolith.
+- Database: PostgreSQL 18. PostgreSQL is authoritative for all application data.
+- Frontend: React, TypeScript and Vite.
+- Authentication: Laravel Sanctum using stateful session cookies and CSRF protection.
+- Staff sign in with username and password. Staff access must work on the office LAN without Google sign-in.
+- Members do not receive application login accounts; staff manage member accounts.
+- Production target: Ubuntu Server, Nginx, PHP-FPM and PostgreSQL. Keep PostgreSQL off the public internet.
+- Python may be used for auxiliary scripts, tests or reports only. It must not become the application backend.
 
-## First milestone only
-When first invoked, do not implement banking features yet. Do only these tasks:
-1. Inspect the repository, `README.md`, and the three files in `docs/source/`.
-2. Create a concise `docs/PROJECT_PLAN.md` with milestones, acceptance criteria, and test expectations.
-3. Create/update `docs/OPEN_ITEMS.md` with unresolved business rules, clearly separating confirmed requirements from questions.
-4. Audit `docs/source/kapotab_schema_v1.sql` at a high level and write findings to `docs/SCHEMA_REVIEW.md`; do not change the SQL file yet.
-5. Report the proposed minimal scaffold for the next milestone, but do not create the backend/frontend scaffold until the user approves.
+## Prohibited substitutions
 
-## Confirmed financial rules from the specification
-- Loans: flat interest of 3% monthly on the original principal, 12 monthly installments; installment formula specified as principal / 12 + principal * 3%.
-- Late loan payments: 5-day grace period after the due date; penalty of 50 HTG per day beginning on day 6.
-- Savings interest: specification says 0.003% monthly and requires supervisor approval before posting. The eligibility rule mentions a 25,000 HTG minimum balance throughout the month and an active, unfrozen account; verify the exact rate interpretation with a human before implementation.
-- Co-holder transaction limit: 25,000 HTG; over-limit operations require primary-holder contact and supervisor approval.
-- Security requirements include expiring JWT sessions, role-based access, append-only audit history, no employee self-processing of financial transactions, supervisor-only account freeze, and automated PostgreSQL backups.
+Do not introduce Express, FastAPI, Firebase Authentication, Firebase database services, Supabase, MongoDB, JWT as the default session mechanism, or Google-specific application infrastructure. Do not change the authoritative database from PostgreSQL. Do not introduce paid cloud dependencies as a requirement.
 
-## Open questions that must not be guessed
-- Penalty treatment for partial loan payments.
-- Exact account-number format.
-- Whether multiple active loans per member are permitted.
-- Whether external bank cheques are accepted and the clearing workflow.
-- Exact interpretation of savings-interest rate (0.003% vs 0.003 as a decimal) and posting/eligibility dates.
-- Any missing limits, approval thresholds, and reversals policy.
+## Financial integrity and security
 
-## Required completion report
+1. Use database transactions for financial operations.
+2. Use decimal-safe/fixed-point monetary handling. Never use binary floating-point for money.
+3. Posted ledger entries and audit history are immutable. Correct errors with controlled, reasoned reversal entries; never edit balances directly.
+4. Use double-entry accounting. Every posted journal must balance.
+5. Protect concurrent financial writes with database constraints, row locks and appropriate isolation.
+6. Make financial requests idempotent. Prevent duplicate posting on retries.
+7. Enforce permissions on the backend. Hiding a button is not authorization.
+8. Enforce separation of duties. A staff member must not approve or process their own restricted transaction.
+9. Never store passwords in plaintext. Use Laravel's supported password hashing.
+10. Never use real member, employee, account, loan or financial data in development. Use clearly fake fixtures only.
+11. Never commit secrets, tokens, private keys, production data or database dumps.
+12. Do not run destructive database commands, production migrations, deployments or network exposure changes without explicit human approval.
+
+## Confirmed business rules
+
+- A member may hold multiple savings accounts in HTG and/or USD.
+- Accounts may be individual or joint.
+- Joint-account withdrawals and transfers require authorization from both holders. Deposits do not require both holders.
+- Account identifiers combine the member number with that member's per-savings-account number.
+- Loan repayment allocation order: penalties, then interest, then principal.
+- A member may have multiple active loans only with supervisor approval.
+- Savings interest is 0.3% per month. Eligibility is assessed at month-end: the account must be active and unfrozen at the cutoff. A temporary freeze does not disqualify an account if it is unfrozen by the cutoff.
+- Deposits drawn on another bank require staff confirmation of clearance before posting.
+- Employee identities are separate from member identities. Employees may also hold payroll accounts.
+
+If a rule conflicts with an older source document, do not silently choose. Record the conflict and request human confirmation. The user's latest explicit decision takes precedence over an older draft.
+
+## Working method
+
+1. Work in small, reviewable milestones. Do not generate the whole application in one pass.
+2. Inspect existing files before editing. Preserve useful prototype code and documentation unless the user approves removal.
+3. Never overwrite or delete user work without approval.
+4. After each milestone, run relevant tests/checks and report exact results.
+5. Keep code identifiers and comments in English. The user interface defaults to French.
+6. Record unresolved requirements in `docs/OPEN_ITEMS.md`. Do not invent business rules.
+7. Do not claim a test, build, migration or deployment succeeded unless it was actually run and its result inspected.
+
+## First implementation priorities
+
+1. Reproducible PHP 8.5 + Composer and PostgreSQL 18 development environment.
+2. Laravel application bootstrap and PostgreSQL connection.
+3. React/Vite integration with Laravel.
+4. Sanctum session authentication and staff authorization.
+5. Automated tests and CI.
+6. Only then implement cooperative and financial modules.
+
+## Completion report
+
 At the end of each task, report:
-- What changed
-- Commands/tests run and whether they passed
-- Remaining risks or questions
-- The single recommended next step
+- Files changed.
+- Commands and tests run, with results.
+- Known limitations or unresolved questions.
+- One recommended next step.
