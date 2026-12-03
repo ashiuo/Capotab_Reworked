@@ -15,7 +15,15 @@ From the repository root:
 docker compose up --build
 ```
 
-The first start creates the Laravel application in `backend/` if it does not exist. Composer downloads the Laravel dependencies. The PostgreSQL service initializes its development database. Vite installs the frontend dependencies.
+To start the optional frontend separately, use:
+
+```bash
+docker compose --profile frontend up --build frontend
+```
+
+The frontend is currently a legacy prototype and still uses Firebase authentication. Do not treat it as integrated with Laravel until the Sanctum migration is complete.
+
+The first start creates the Laravel application in `backend/` if it does not exist. Composer downloads the Laravel dependencies. The PostgreSQL service initializes its development database. The frontend service is optional and is not started by the default command.
 
 Open the forwarded Codespaces ports:
 
