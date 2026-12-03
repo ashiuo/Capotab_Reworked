@@ -9,5 +9,8 @@ export default defineConfig({
     allowedHosts: true,
     hmr: false,
     ws: false,
+    fs: {
+      allow: [".."],
+    },
   },
 });
