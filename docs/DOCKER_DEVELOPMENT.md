@@ -1,6 +1,6 @@
 # CAPOTAB development environment
 
-This repository uses Docker Compose for local development. The target application stack is:
+This repository uses Docker Compose for development. The target stack is:
 
 - PHP 8.5 CLI with Composer and Laravel
 - PostgreSQL 18
@@ -21,15 +21,16 @@ To start the optional frontend separately, use:
 docker compose --profile frontend up --build frontend
 ```
 
-The frontend is currently a legacy prototype and still uses Firebase authentication. Do not treat it as integrated with Laravel until the Sanctum migration is complete.
+The frontend is a legacy prototype and still uses Firebase authentication. Do not treat it as integrated with Laravel until the Sanctum migration is complete.
 
-The first start creates the Laravel application in `backend/` if it does not exist. Composer downloads the Laravel dependencies. The PostgreSQL service initializes its development database. The frontend service is optional and is not started by the default command.
+The first start creates the Laravel application in `backend/` if it does not exist. Composer downloads the Laravel dependencies. PostgreSQL initializes its development database. The frontend service is optional and is not started by the default command.
 
 Open the forwarded Codespaces ports:
 
-- Frontend: port 3000
 - Laravel: port 8000
-- PostgreSQL: port 5432 (development access only)
+- Frontend: port 3000 (only when the frontend profile is started)
+
+PostgreSQL is reachable only by services on the internal Compose network. Do not publish its port.
 
 ## Database configuration
 
