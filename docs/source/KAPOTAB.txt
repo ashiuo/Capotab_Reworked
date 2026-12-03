@@ -1,0 +1,338 @@
+Hello, I see an opportunity and would like to seize it. There is this cooperative we talked about in our previous chats, KAPOTAB. 
+
+They are a sort pf communal bank but because I know someone who works there and have explained some of their processes to me, I understand now that they are really far behind, using Excel sheets and word documents, badly optimized, to track deposits, withdrawal and halance payments on loans. 
+
+I'd like to create a fully fonctional app, using access and database, with modules for administrators, cashiers and supervisors, audit modules for verifying transactions (deposits, withdrawals, vault balance, loans, interests, currents interest on active loans, who is paying and who is late, scheduling call list set per a certain amount of time if payment fall behind so these people get contacted (the list will generate by itself ) 
+
+Now focus, gove me a rough idea of what I'll need, don't go hallucinate about part of what I say and start coding. Instead, help me understand what I want and how I ahould proceed in order to make it  work, deployable, usable and taxable
+
+KAPOTAB Management System – Let’s Think This Through
+This is a solid opportunity. Before anything else, let me ask a few clarifying questions so I can give you a useful roadmap rather than a generic one.
+
+
+A
+
+ask_user_input_v0
+Take your time with these — the answers will completely change the technology stack recommendation and the roadmap I give you.
+
+Q: What is your technical background / who will build this?
+A: I can code myself
+
+Q: How many people will use this system simultaneously?
+A: Very small (2–5 users)
+
+Q: What is the deployment expectation?
+A: On one local machine acting as a server, accessible via another pc, real time
+
+Perfect. That gives me a very clear picture. Here’s your honest, grounded roadmap.
+
+What You’re Actually Building
+A local network (LAN) financial management system for a cooperative bank, with role-based access, real-time data, and automated workflows. Think of it as a lightweight core banking system — custom-built for KAPOTAB’s exact reality.
+
+The Right Tech Stack for This
+Forget Microsoft Access. It will hit a wall fast with multi-user real-time access, role logic, and anything automated. Here’s what actually fits your situation:
+
+Backend (the brain)
+
+Python + FastAPI — fast, clean, easy to maintain yourself, excellent for financial logic
+PostgreSQL — a real database, not a spreadsheet. Handles concurrent users, transactions, rollbacks. Free, battle-tested in banking.
+Frontend (what users see)
+
+React (web-based UI) — runs in any browser on any PC on the network, no installation needed per machine
+Local Server
+
+A single PC running the backend + database, accessible from other PCs via the local network IP. Simple, cheap, works.
+The Modules You Need (Structured)
+1. User & Role Management
+
+Admin, Cashier, Supervisor — each sees and can do different things
+Login, session management, audit trail of who did what and when
+2. Member Management
+
+Member profiles, IDs, contact info, account history
+3. Transactions Module
+
+Deposits, withdrawals, real-time balance updates
+Each transaction timestamped, tied to a cashier, reversible only by supervisor
+4. Vault Module
+
+Running vault balance, reconciliation at end of day
+Discrepancy flags
+5. Loan Module
+
+Loan creation, disbursement, repayment schedule generation
+Interest calculation (flat or reducing balance — you need to decide which KAPOTAB uses)
+Current balance on active loans at any moment
+6. Repayment Tracking
+
+Who paid, who is late, by how many days
+Late fee logic if applicable
+7. Auto-Generated Call List
+
+Based on rules you define (e.g. 7 days late → list A, 30 days → list B)
+Refreshes automatically, exportable, assigned to a follow-up agent
+8. Audit Module
+
+Every transaction logged immutably
+Supervisor can query by date, cashier, member, amount
+Discrepancy reports
+9. Reporting
+
+Daily summary, monthly statement, loan portfolio health, interest earned
+What You Need to Decide Before Writing One Line of Code
+These are the questions that will define 80% of your business logic:
+
+What interest model does KAPOTAB use? (flat rate, reducing balance, compound?)
+What is the loan repayment frequency? (weekly, monthly, irregular?)
+Are there multiple currencies or savings product types?
+What counts as “late” — is there a grace period?
+Does the call list auto-assign to a specific person, or just generate a pool?
+Do you need SMS or email notifications, or just an internal list for now?
+What is the fiscal/reporting period? (monthly? quarterly?)
+How to Proceed — In Order
+Document the business rules (answer the questions above, ideally with your contact at KAPOTAB)
+Design the database schema — members, accounts, transactions, loans, repayments, users
+Build the backend — API endpoints for each module
+Build the frontend — one role at a time (start with Cashier, it’s the core)
+Test with fake data before touching any real numbers
+Deploy on the server machine, configure LAN access
+Train the 2–5 users, run parallel with their Excel system for 30 days minimum
+On “Taxable” — Important
+If you’re building this as a product to sell or license to KAPOTAB, you need to think about:
+
+A service contract / software license agreement
+Whether you charge a one-time fee or a monthly subscription
+Data ownership and liability clauses (this is financial data)
+Local regulations around financial software
+If you want, I can help you think through the business side of this as well — pricing model, how to pitch it, what to protect yourself with legally.
+
+What would you like to dig into first — the database schema, the business logic questions, or the project structure?
+
+Ask me all the questions again one by pne, then we can proceed
+
+Great idea — let’s go through them one by one so nothing gets missed.
+
+Question 1 of 7
+
+
+A
+
+ask_user_input_v0
+Q: What interest model does KAPOTAB use?
+A: From what I know, it is a fixed interest on the original loaned amount, with penalities of 50G for every day the person has exceeded the agreed payment date. The model runs on 1 year loan with a monthly payment of principal + interests. They usually do 3% monthly interest on their loans and give a grace period of 5 days before they start penalizing you by 50 HTG every day you miss after that
+
+Perfect, that’s very precise. So the model is:
+
+Flat rate — 3% monthly on original loan amount
+Term — 12 months, fixed
+Payment — monthly (principal ÷ 12) + (loan amount × 3%)
+Grace period — 5 days after due date, no penalty
+Penalty — 50 HTG per day starting day 6
+That’s clean and easy to model. On to question 2.
+
+Question 2 of 7
+
+
+A
+
+ask_user_input_v0
+Haha — c’est normal que ça paraisse compliqué vu d’un coup. Mais voici la bonne nouvelle :
+
+Tu n’as pas besoin de tout maîtriser avant de commencer. Tu vas apprendre chaque outil au moment où tu en as besoin, dans le contexte du projet. C’est 10 fois plus efficace que d’étudier la théorie à l’avance.
+
+La réalité c’est que tu vas :
+
+Écrire du Python simple → FastAPI et SQLAlchemy vont sembler naturels en 2 semaines
+Écrire du JavaScript/React → ça ressemble à ce que tu connais peut-être déjà
+Copier-coller le schema.sql dans PostgreSQL → ça marche tout seul
+Moi je suis là à chaque étape pour expliquer ce qu’on fait et pourquoi
+Une seule question avant de démarrer la Phase 1 :
+
+
+A
+
+ask_user_input_v0
+Q: Tu développes sur quel système d'exploitation ?
+A: windows et j'ai deja vs code installe. Ca suffira ?
+
+Q: Ton environnement de développement est prêt ?
+A: Non — machine vierge, tout est à installer
+
+VS Code c’est parfait — c’est exactement ce qu’il faut. On va tout installer proprement.
+
+Phase 1 — Setup Environnement Windows
+On va installer 6 choses, dans cet ordre précis. Chaque étape prend 5 à 10 minutes.
+
+ÉTAPE 1 — Python
+Va sur https://www.python.org/downloads/ et télécharge la dernière version (3.12+).
+
+CRITIQUE à l’installation :
+
+☑ Add Python to PATH   ← coche ABSOLUMENT cette case avant d'installer
+Vérifie après installation — ouvre Command Prompt (cmd) et tape :
+
+bash
+python --version
+# doit afficher: Python 3.12.x
+ÉTAPE 2 — Node.js
+Va sur https://nodejs.org et télécharge la version LTS (Long Term Support).
+
+Vérifie :
+
+bash
+node --version
+# doit afficher: v20.x.x ou plus
+
+npm --version
+# doit afficher: 10.x.x ou plus
+ÉTAPE 3 — Git
+Va sur https://git-scm.com/download/win et installe avec tous les paramètres par défaut.
+
+Vérifie :
+
+bash
+git --version
+# doit afficher: git version 2.x.x
+ÉTAPE 4 — PostgreSQL
+Va sur https://www.postgresql.org/download/windows/ et télécharge la dernière version.
+
+À l’installation :
+
+Retiens bien le mot de passe que tu définis pour l’utilisateur postgres — tu en auras besoin
+Port par défaut : 5432 — laisse tel quel
+Installe aussi pgAdmin quand il te le propose — c’est l’interface visuelle pour voir ta base de données
+Vérifie :
+
+bash
+psql --version
+# doit afficher: psql (PostgreSQL) 16.x
+ÉTAPE 5 — Extensions VS Code
+Ouvre VS Code, va dans Extensions (Ctrl+Shift+X) et installe :
+
+Python                    (Microsoft)
+Pylance                   (Microsoft)
+ES7+ React/Redux snippets (dsznajder)
+Prettier                  (Prettier)
+Thunder Client            (Thunder Client) ← pour tester l'API sans Postman
+PostgreSQL                (Chris Kolkman)
+GitLens                   (GitKraken)
+Tailwind CSS IntelliSense (Bradlc)
+ÉTAPE 6 — Créer la Structure du Projet
+Ouvre un terminal dans VS Code (Ctrl+`` ) et exécute :
+
+bash
+# Crée le dossier principal
+mkdir kapotab
+cd kapotab
+
+# Crée la structure backend
+mkdir backend
+mkdir backend\app
+mkdir backend\app\models
+mkdir backend\app\schemas
+mkdir backend\app\routers
+mkdir backend\app\services
+mkdir backend\app\tasks
+mkdir backend\app\utils
+mkdir backend\app\middleware
+mkdir backend\migrations
+mkdir backend\tests
+
+# Crée la structure frontend
+mkdir frontend
+
+# Crée le dossier database
+mkdir database
+
+# Crée le dossier docs
+mkdir docs
+
+# Initialise Git
+git init
+echo "__pycache__/" > .gitignore
+echo "*.pyc" >> .gitignore
+echo ".env" >> .gitignore
+echo "node_modules/" >> .gitignore
+echo "venv/" >> .gitignore
+ÉTAPE 7 — Environnement Python virtuel
+bash
+cd backend
+
+# Crée un environnement virtuel
+python -m venv venv
+
+# Active l'environnement
+venv\Scripts\activate
+
+# Tu verras (venv) apparaître dans ton terminal — c'est bon signe
+# Installe toutes les librairies backend
+pip install fastapi uvicorn sqlalchemy alembic psycopg2-binary pydantic python-jose bcrypt python-multipart apscheduler weasyprint python-dotenv
+
+# Sauvegarde la liste des librairies
+pip freeze > requirements.txt
+ÉTAPE 8 — Projet React
+bash
+# Reviens à la racine du projet
+cd ..
+
+# Crée l'app React avec Vite
+npm create vite@latest frontend -- --template react
+
+cd frontend
+npm install
+
+# Installe toutes les librairies frontend
+npm install axios zustand react-router-dom i18next react-i18next recharts
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
+ÉTAPE 9 — Créer la Base de Données
+Ouvre pgAdmin (installé avec PostgreSQL), connecte-toi avec ton mot de passe, puis :
+
+sql
+-- Dans pgAdmin, ouvre Query Tool et exécute :
+CREATE DATABASE kapotab
+    WITH ENCODING = 'UTF8'
+    LC_COLLATE = 'fr-HT'
+    TEMPLATE = template0;
+Puis depuis le terminal :
+
+bash
+# Retourne dans backend
+cd ..\backend
+venv\Scripts\activate
+
+# Exécute le schema SQL
+psql -U postgres -d kapotab -f ..\database\kapotab_schema_v1.sql
+ÉTAPE 10 — Fichier .env
+Dans le dossier backend, crée un fichier .env :
+
+env
+# Database
+DATABASE_URL=postgresql://postgres:TON_MOT_DE_PASSE@localhost:5432/kapotab
+
+# Security
+SECRET_KEY=une_chaine_tres_longue_et_aleatoire_a_changer
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=480
+
+# App
+APP_NAME=KAPOTAB
+DEBUG=True
+Récapitulatif — Ce Que Tu Dois Avoir À La Fin
+✓ Python 3.12+ installé
+✓ Node.js 20+ installé
+✓ Git installé
+✓ PostgreSQL installé + pgAdmin
+✓ VS Code avec 8 extensions
+✓ Dossier kapotab/ créé avec toute la structure
+✓ Environnement Python virtuel actif (venv)
+✓ Toutes les librairies Python installées
+✓ App React créée avec Vite
+✓ Toutes les librairies React installées
+✓ Base de données kapotab créée
+✓ Schema SQL exécuté (21 tables)
+✓ Fichier .env configuré
+Fais les étapes une par une et dis-moi quand tu bloques ou quand c’est bon. On commence à coder dès que ton environnement est prêt. 🚀
+
+
+Claude works directly with your codebase
